@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ESP32 Relay Control</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #eef2f7;
+  padding: 40px 10px;
+}
+.card {
+  background: white;
+  max-width: 400px;
+  margin: auto;
+  padding: 30px;
+  border-radius: 18px;
+}
+button {
+  width: 120px;
+  padding: 18px;
+  border: none;
+  color: white;
+  font-size: 20px;
+  border-radius: 10px;
+  margin: 10px;
+  cursor: pointer;
+}
+.on { background: #16a34a; }
+.off { background: #dc2626; }
+#status { font-size: 22px; margin: 25px; }
+</style>
+</head>
+
+<body>
+<div class="card">
+<h2>ESP32 Relay Controller</h2>
+
+<p id="status">Connecting...</p>
+
+<button class="on" onclick="control('on')">ON</button>
+<button class="off" onclick="control('off')">OFF</button>
+</div>
+
+<script>
+const ESP32 = "http://192.168.1.41";
+
+async function control(action) {
+  try {
+    await fetch(ESP32 + "/" + action);
+    await updateStatus();
+  } catch(e) {
+    document.getElementById("status").innerText =
+      "Connection error";
+  }
+}
+
+async function updateStatus() {
+  try {
+    const r = await fetch('/status?t=' + Date.now());
+
+    if (!r.ok) throw new Error("HTTP error");
+
+    const d = await r.json();
+
+    document.getElementById('status').innerText =
+      'Relay Status: ' + d.state;
+
+  } catch(e) {
+    document.getElementById('status').innerText =
+      'Status unavailable';
+    }
+}
+setInterval(updateStatus, 2000);
+updateStatus();
+</script>
+</body>

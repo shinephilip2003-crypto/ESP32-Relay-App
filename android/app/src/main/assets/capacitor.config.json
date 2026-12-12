@@ -1,0 +1,5 @@
+{
+	"appId": "com.shine.relay",
+	"appName": "ESP32 Relay Controller",
+	"webDir": "www"
+}
